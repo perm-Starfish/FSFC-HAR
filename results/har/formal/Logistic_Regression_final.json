@@ -1,0 +1,52 @@
+{
+  "validation_choice": {
+    "method": "Logistic Regression",
+    "k": 8,
+    "C": 10.0,
+    "status": "ok",
+    "accuracy": 0.7874564459930313,
+    "macro_f1": 0.7862001587592355,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "diagnostics": {
+      "iterations": [
+        511
+      ]
+    },
+    "warnings": []
+  },
+  "selected_channels": [
+    "body_acc_x",
+    "body_acc_y",
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "diagnostics": {},
+  "variance_explained_mean": 0.6354373416839753,
+  "confusion_matrix_labels_0_1": [
+    [
+      350,
+      70
+    ],
+    [
+      172,
+      299
+    ]
+  ],
+  "coefficient_norms": null
+}

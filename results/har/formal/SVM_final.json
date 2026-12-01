@@ -1,0 +1,49 @@
+{
+  "validation_choice": {
+    "method": "SVM",
+    "k": 8,
+    "C": 1.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 0.9982578397212544,
+    "macro_f1": 0.998255504733539,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "diagnostics": {},
+    "warnings": []
+  },
+  "selected_channels": [
+    "body_acc_x",
+    "body_acc_y",
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "diagnostics": {},
+  "variance_explained_mean": 0.6354373416839753,
+  "confusion_matrix_labels_0_1": [
+    [
+      401,
+      19
+    ],
+    [
+      34,
+      437
+    ]
+  ],
+  "coefficient_norms": null
+}

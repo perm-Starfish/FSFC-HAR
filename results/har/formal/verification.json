@@ -1,0 +1,15 @@
+{
+  "subject_disjoint": true,
+  "training_validation_indices_disjoint_complete": true,
+  "final_preprocessing_fit_on_official_train_only": true,
+  "transform_does_not_refit": true,
+  "all_saved_predictions_reproduced": true,
+  "metrics_recomputed_from_predictions": true,
+  "validation_choices_are_maxima": true,
+  "test_predictions_per_method": 891,
+  "script_sha256": {
+    "prepare_har.py": "30a92a2c2aa5ba1ead2f2880e5e972373569175fcfa2d86f3cfccb18237cc42c",
+    "run_har.py": "250e93b7ee1d14edf459491ede79e5c1b53a51587e7ea00505a46e047a97fab1",
+    "plot_results.py": "c3d05ccde55133051ad342cd199fd512aca61c501d232c9e070551106d8d547b"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "validation_choice": {
+    "method": "FSFC",
+    "k": 8,
+    "alpha": 0.8,
+    "c_lam": 0.01,
+    "status": "ok",
+    "accuracy": 0.7578397212543554,
+    "macro_f1": 0.755912810707457,
+    "channels": 7,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y"
+    ],
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 112,
+        "dual_kkt": 6.128645516046292e-07,
+        "primal_kkt": 8.383016111565813e-07,
+        "relative_dual_gap": 2.1413842132209566e-08,
+        "selected": 8
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 110,
+        "dual_kkt": 5.031859625802931e-07,
+        "primal_kkt": 1.8434951286440838e-06,
+        "relative_dual_gap": 8.834613596563173e-10,
+        "selected": 7
+      },
+      "lam1": 25.587581114923033,
+      "lam2": 6.3968952787307565,
+      "weights": [
+        1.8653320781962766,
+        1.402075287576495,
+        1.1335777208055242,
+        1.1285250520630654,
+        1.5889764083345914,
+        0.3061376224311024,
+        0.43963481832805407,
+        48.54720947746148
+      ]
+    },
+    "warnings": []
+  },
+  "selected_channels": [
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "diagnostics": {
+    "initial": {
+      "converged": true,
+      "iterations": 116,
+      "dual_kkt": 4.5114263760635503e-07,
+      "primal_kkt": 6.247343090516335e-07,
+      "relative_dual_gap": 6.824972015075634e-09,
+      "selected": 8
+    },
+    "adaptive": {
+      "converged": true,
+      "iterations": 113,
+      "dual_kkt": 9.69438231901838e-07,
+      "primal_kkt": 2.8711360199805597e-05,
+      "relative_dual_gap": 1.0149860925860308e-08,
+      "selected": 7
+    },
+    "lam1": 34.14189180102438,
+    "lam2": 8.535472950256093,
+    "weights": [
+      2.696390625055,
+      1.2826805096154605,
+      0.702609337065096,
+      1.0692761921445089,
+      1.199279457490741,
+      0.7487403506815744,
+      0.26124460058053506,
+      1.03244674683627
+    ]
+  },
+  "variance_explained_mean": 0.6354373416839753,
+  "confusion_matrix_labels_0_1": [
+    [
+      319,
+      101
+    ],
+    [
+      150,
+      321
+    ]
+  ],
+  "coefficient_norms": [
+    0.0,
+    0.0,
+    0.04392044037732236,
+    0.11275994073755918,
+    0.0715284806833448,
+    0.07110889987605244,
+    0.09647133105744814,
+    0.3128520711470472,
+    0.07930491072779317
+  ]
+}

@@ -1,0 +1,88 @@
+diff --git a/fungcn/ffs/solver_FF.py b/fungcn/ffs/solver_FF.py
+index e6149a6..9384b68 100644
+--- a/fungcn/ffs/solver_FF.py
++++ b/fungcn/ffs/solver_FF.py
+@@ -204,7 +204,7 @@ class SolverFF:
+                         # conjugate method
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+-                            d = (ss_LA.cg(H, rhs, tol=1e-04, maxiter=1000)[0]).reshape(m, k)
++                            d = (ss_LA.cg(H, rhs, rtol=1e-04, atol=0.0, maxiter=1000)[0]).reshape(m, k)
+ 
+                         # exact method:
+                         else:
+@@ -227,7 +227,7 @@ class SolverFF:
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+                             d_temp = (ss_LA.cg(inv_delta_prox / sgm + AJ_kron.T @ AJ_kron, AJ_kron.T @ rhs,
+-                                               tol=1e-04, maxiter=1000)[0])
++                                               rtol=1e-04, atol=0.0, maxiter=1000)[0])
+                             d = (rhs - AJ_kron @ d_temp).reshape(m, k)
+ 
+                         # exact method:
+diff --git a/fungcn/ffs/solver_FS.py b/fungcn/ffs/solver_FS.py
+index 02f7eed..39ba257 100644
+--- a/fungcn/ffs/solver_FS.py
++++ b/fungcn/ffs/solver_FS.py
+@@ -196,7 +196,7 @@ class SolverFS:
+                         # conjugate method
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+-                            d = (ss_LA.cg(H, rhs, tol=1e-04, maxiter=1000)[0]).reshape(m, k)
++                            d = (ss_LA.cg(H, rhs, rtol=1e-04, atol=0.0, maxiter=1000)[0]).reshape(m, k)
+ 
+                         # exact method:
+                         else:
+@@ -215,7 +215,7 @@ class SolverFS:
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+                             d_temp = (ss_LA.cg(inv_delta_prox / sgm + AJ_kron.T @ AJ_kron, AJ_kron.T @ rhs,
+-                                               tol=1e-04, maxiter=1000)[0])
++                                               rtol=1e-04, atol=0.0, maxiter=1000)[0])
+                             d = (rhs - AJ_kron @ d_temp).reshape(m, k)
+ 
+                         # exact method:
+diff --git a/fungcn/ffs/solver_SF.py b/fungcn/ffs/solver_SF.py
+index a413fc3..cddc81d 100644
+--- a/fungcn/ffs/solver_SF.py
++++ b/fungcn/ffs/solver_SF.py
+@@ -194,7 +194,7 @@ class SolverSF:
+                         # conjugate method
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+-                            d = (ss_LA.cg(H, rhs, tol=1e-04, maxiter=1000)[0])
++                            d = (ss_LA.cg(H, rhs, rtol=1e-04, atol=0.0, maxiter=1000)[0])
+ 
+                         # exact method:
+                         else:
+@@ -213,7 +213,7 @@ class SolverSF:
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+                             d_temp = (ss_LA.cg(inv_delta_prox / sgm + AJ.T @ AJ, AJ.T @ rhs,
+-                                               tol=1e-04, maxiter=1000)[0])
++                                               rtol=1e-04, atol=0.0, maxiter=1000)[0])
+                             d = (rhs - AJ @ d_temp)
+ 
+                         # exact method:
+diff --git a/fungcn/ffs/solver_logit.py b/fungcn/ffs/solver_logit.py
+index edea31c..f02ab11 100644
+--- a/fungcn/ffs/solver_logit.py
++++ b/fungcn/ffs/solver_logit.py
+@@ -211,7 +211,7 @@ class SolverLogit:
+                         # conjugate method
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+-                            d = (ss_LA.cg(H, rhs, tol=1e-04, maxiter=1000)[0])
++                            d = ss_LA.cg(H, rhs, rtol=1e-04, atol=0.0, maxiter=1000)[0]
+ 
+                         # exact method:
+                         else:
+@@ -232,7 +232,7 @@ class SolverLogit:
+                         if r * k > r_exact and use_cg:
+                             method = 'CG'
+                             d_temp = (ss_LA.cg(inv_delta_prox / sgm + AJT_inv_hloss @ AJ, AJT_inv_hloss @ rhs,
+-                                               tol=1e-04, maxiter=1000)[0])
++                                               rtol=1e-04, atol=0.0, maxiter=1000)[0])
+                             d = inv_hloss @ (rhs - AJ @ d_temp)
+ 
+                         # exact method:

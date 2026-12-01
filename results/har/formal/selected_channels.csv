@@ -1,0 +1,37 @@
+method,channel,selected
+Logistic Regression,body_acc_x,True
+Logistic Regression,body_acc_y,True
+Logistic Regression,body_acc_z,True
+Logistic Regression,body_gyro_x,True
+Logistic Regression,body_gyro_y,True
+Logistic Regression,body_gyro_z,True
+Logistic Regression,total_acc_x,True
+Logistic Regression,total_acc_y,True
+Logistic Regression,total_acc_z,True
+SVM,body_acc_x,True
+SVM,body_acc_y,True
+SVM,body_acc_z,True
+SVM,body_gyro_x,True
+SVM,body_gyro_y,True
+SVM,body_gyro_z,True
+SVM,total_acc_x,True
+SVM,total_acc_y,True
+SVM,total_acc_z,True
+FSFC,body_acc_x,False
+FSFC,body_acc_y,False
+FSFC,body_acc_z,True
+FSFC,body_gyro_x,True
+FSFC,body_gyro_y,True
+FSFC,body_gyro_z,True
+FSFC,total_acc_x,True
+FSFC,total_acc_y,True
+FSFC,total_acc_z,True
+FSFC + SVM,body_acc_x,False
+FSFC + SVM,body_acc_y,False
+FSFC + SVM,body_acc_z,True
+FSFC + SVM,body_gyro_x,True
+FSFC + SVM,body_gyro_y,True
+FSFC + SVM,body_gyro_z,True
+FSFC + SVM,total_acc_x,True
+FSFC + SVM,total_acc_y,True
+FSFC + SVM,total_acc_z,True

@@ -1,0 +1,10 @@
+{
+  "wall_seconds": 54.775114400079474,
+  "attributed_seconds_by_method": {
+    "Logistic Regression": 0.7580958001781255,
+    "SVM": 3.599365300498903,
+    "FSFC": 36.30916699930094,
+    "FSFC + SVM": 49.455753799760714
+  },
+  "note": "Shared FPCA and FSFC candidates cached; includes validation, logging and checkpoint writes."
+}

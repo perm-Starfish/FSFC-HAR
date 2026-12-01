@@ -133,3 +133,14 @@ dmypy.json
 .DS_Store
 /fungcn/fgcn/old_versions_gcn
 /expes/fgcn/share_data.py
+
+# UCI HAR dataset
+data/
+
+# Serialized models
+*.pkl
+*.joblib
+
+# other files
+tmp/
+.vscode/

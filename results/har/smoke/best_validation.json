@@ -1,0 +1,129 @@
+{
+  "Logistic Regression": {
+    "method": "Logistic Regression",
+    "k": 3,
+    "C": 1.0,
+    "status": "ok",
+    "accuracy": 0.6666666666666666,
+    "macro_f1": 0.6666666666666666,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "diagnostics": {
+      "iterations": [
+        81
+      ]
+    },
+    "warnings": []
+  },
+  "SVM": {
+    "method": "SVM",
+    "k": 3,
+    "C": 1.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 0.925,
+    "macro_f1": 0.9249530956848031,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "diagnostics": {},
+    "warnings": []
+  },
+  "FSFC": {
+    "method": "FSFC",
+    "k": 3,
+    "alpha": 0.2,
+    "c_lam": 0.2,
+    "status": "ok",
+    "accuracy": 0.6416666666666667,
+    "macro_f1": 0.6414425682718365,
+    "channels": 1,
+    "selected_channels": [
+      "total_acc_y"
+    ],
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 10,
+        "dual_kkt": 1.0291291353710484e-08,
+        "primal_kkt": 1.8250162096428696e-08,
+        "relative_dual_gap": 5.237607118953717e-09,
+        "selected": 2
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 11,
+        "dual_kkt": 1.702590521847279e-08,
+        "primal_kkt": 1.2015617639172928e-06,
+        "relative_dual_gap": 6.6125962446160945e-09,
+        "selected": 1
+      },
+      "lam1": 90.62799963078956,
+      "lam2": 362.51199852315824,
+      "weights": [
+        138.49474014874707,
+        0.49820137078761073
+      ]
+    },
+    "warnings": []
+  },
+  "FSFC + SVM": {
+    "method": "FSFC + SVM",
+    "k": 3,
+    "alpha": 0.2,
+    "c_lam": 0.2,
+    "C": 1.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 0.7166666666666667,
+    "macro_f1": 0.7163515016685206,
+    "channels": 1,
+    "selected_channels": [
+      "total_acc_y"
+    ],
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 10,
+        "dual_kkt": 1.0291291353710484e-08,
+        "primal_kkt": 1.8250162096428696e-08,
+        "relative_dual_gap": 5.237607118953717e-09,
+        "selected": 2
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 11,
+        "dual_kkt": 1.702590521847279e-08,
+        "primal_kkt": 1.2015617639172928e-06,
+        "relative_dual_gap": 6.6125962446160945e-09,
+        "selected": 1
+      },
+      "lam1": 90.62799963078956,
+      "lam2": 362.51199852315824,
+      "weights": [
+        138.49474014874707,
+        0.49820137078761073
+      ]
+    },
+    "warnings": []
+  }
+}

@@ -194,7 +194,7 @@ class SolverSF:
                         # conjugate method
                         if r * k > r_exact and use_cg:
                             method = 'CG'
-                            d = (ss_LA.cg(H, rhs, tol=1e-04, maxiter=1000)[0])
+                            d = (ss_LA.cg(H, rhs, rtol=1e-04, atol=0.0, maxiter=1000)[0])
 
                         # exact method:
                         else:
@@ -213,7 +213,7 @@ class SolverSF:
                         if r * k > r_exact and use_cg:
                             method = 'CG'
                             d_temp = (ss_LA.cg(inv_delta_prox / sgm + AJ.T @ AJ, AJ.T @ rhs,
-                                               tol=1e-04, maxiter=1000)[0])
+                                               rtol=1e-04, atol=0.0, maxiter=1000)[0])
                             d = (rhs - AJ @ d_temp)
 
                         # exact method:

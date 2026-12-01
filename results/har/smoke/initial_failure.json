@@ -1,0 +1,65 @@
+[
+  {
+    "method": "Logistic Regression",
+    "k": 3,
+    "C": 1.0,
+    "status": "ok",
+    "accuracy": 0.6666666666666666,
+    "macro_f1": 0.6666666666666666,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "diagnostics": {
+      "iterations": [
+        81
+      ]
+    },
+    "warnings": [],
+    "fit_predict_seconds": 0.03703529993072152,
+    "preprocess_seconds": 0.037447000155225396
+  },
+  {
+    "method": "SVM",
+    "k": 3,
+    "C": 1.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 0.925,
+    "macro_f1": 0.9249530956848031,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "diagnostics": {},
+    "warnings": [],
+    "fit_predict_seconds": 0.00790000008419156,
+    "preprocess_seconds": 0.037447000155225396
+  },
+  {
+    "method": "FSFC",
+    "k": 3,
+    "alpha": 0.2,
+    "c_lam": 0.2,
+    "status": "failed",
+    "error": "Traceback (most recent call last):\n  File \"C:\\Users\\ASUS\\funGCN\\run_har.py\", line 158, in attempt\n    pred, selected, diagnostic = fit_predict()\n                                 ^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\funGCN\\run_har.py\", line 200, in fsfc\n    beta, mask, diag = fit_fsfc(A, y, k, alpha, c_lam)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\funGCN\\run_har.py\", line 99, in fit_fsfc\n    beta, selected, first = dal(A, y, k, lam1, lam2, 1)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\funGCN\\run_har.py\", line 91, in dal\n    raise RuntimeError(f\"DAL convergence check failed: {diag}\")\nRuntimeError: DAL convergence check failed: {'converged': False, 'iterations': 149, 'dual_kkt': nan, 'primal_kkt': nan, 'relative_dual_gap': 1.0, 'selected': 0}\n",
+    "fit_predict_seconds": 0.025656600017100573,
+    "preprocess_seconds": 0.037447000155225396
+  }
+]
