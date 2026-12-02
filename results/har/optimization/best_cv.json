@@ -1,0 +1,35 @@
+{
+  "FPCA + SVM": {
+    "method": "FPCA + SVM",
+    "k": 24,
+    "C": 10.0,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9866196090669748,
+    "std_macro_f1": 0.01599655387728851,
+    "mean_channels": 9.0,
+    "mean_runtime_seconds": 0.2593698332396646
+  },
+  "FSFC": {
+    "method": "FSFC",
+    "k": 16,
+    "C": null,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.7686733262564774,
+    "std_macro_f1": 0.04639098624371152,
+    "mean_channels": 7.0,
+    "mean_runtime_seconds": 5.54181779998665
+  },
+  "FSFC + SVM": {
+    "method": "FSFC + SVM",
+    "k": 32,
+    "C": 10.0,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9832557157904024,
+    "std_macro_f1": 0.015929724712632237,
+    "mean_channels": 7.333333333333333,
+    "mean_runtime_seconds": 10.236380100095024
+  }
+}

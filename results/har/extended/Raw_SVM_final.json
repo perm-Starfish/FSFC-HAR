@@ -1,0 +1,53 @@
+{
+  "validation_choice": {
+    "method": "Raw SVM",
+    "C": 10.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "iterations": [
+      2075
+    ],
+    "resolved_gamma": 0.0008680555555555555,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 0.635313400067389
+  },
+  "confusion_matrix_labels_0_1": [
+    [
+      410,
+      10
+    ],
+    [
+      29,
+      442
+    ]
+  ],
+  "selected_channels": [
+    "body_acc_x",
+    "body_acc_y",
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "results": {
+    "method": "Raw SVM",
+    "accuracy": 0.9562289562289562,
+    "macro_f1": 0.9561724245355719,
+    "channels": 9,
+    "k": null,
+    "input_dimensions": 1152,
+    "validation_macro_f1": 1.0,
+    "preprocess_seconds": 0.10323480004444718,
+    "fit_seconds": 0.8078362001106143,
+    "predict_seconds": 0.7276719000656158,
+    "runtime_seconds": 1.6387429002206773,
+    "search_seconds": 9.112645499873906
+  }
+}

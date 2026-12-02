@@ -1,0 +1,16 @@
+{
+  "FPCA + SVM": {
+    "saved_model_predictions_match": true,
+    "test_rows": 891
+  },
+  "FSFC": {
+    "saved_model_predictions_match": true,
+    "test_rows": 891
+  },
+  "FSFC + SVM": {
+    "saved_model_predictions_match": true,
+    "test_rows": 891
+  },
+  "prior_outputs_unchanged": true,
+  "subject_disjoint_folds_and_train_only_means": true
+}

@@ -1,0 +1,28 @@
+method,channel,selected
+FPCA + SVM,body_acc_x,True
+FPCA + SVM,body_acc_y,True
+FPCA + SVM,body_acc_z,True
+FPCA + SVM,body_gyro_x,True
+FPCA + SVM,body_gyro_y,True
+FPCA + SVM,body_gyro_z,True
+FPCA + SVM,total_acc_x,True
+FPCA + SVM,total_acc_y,True
+FPCA + SVM,total_acc_z,True
+FSFC,body_acc_x,False
+FSFC,body_acc_y,False
+FSFC,body_acc_z,True
+FSFC,body_gyro_x,True
+FSFC,body_gyro_y,True
+FSFC,body_gyro_z,True
+FSFC,total_acc_x,True
+FSFC,total_acc_y,True
+FSFC,total_acc_z,True
+FSFC + SVM,body_acc_x,False
+FSFC + SVM,body_acc_y,True
+FSFC + SVM,body_acc_z,True
+FSFC + SVM,body_gyro_x,True
+FSFC + SVM,body_gyro_y,True
+FSFC + SVM,body_gyro_z,True
+FSFC + SVM,total_acc_x,True
+FSFC + SVM,total_acc_y,True
+FSFC + SVM,total_acc_z,True

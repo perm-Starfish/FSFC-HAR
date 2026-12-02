@@ -1,8 +1,84 @@
 # FSFC on UCI HAR
 
+## 2026-12-02：提高 FPCA 維度的優化實驗（已執行）
+
+**本節為最新結果；後續五方法表格與英文段落保留為前一輪實驗紀錄。** 新程式為 [optimize_har.py](optimize_har.py)，輸出獨立存於 [optimization](results/har/optimization)，舊 formal／extended 輸出已用 SHA-256 核對未修改。
+
+將官方 train 的 21 位受試者以 seed=54 分成三組，每折 14 人訓練、7 人驗證。每折獨立估計標準化與官方 FPCA；測試 k∈{8,16,24,32}、SVM C∈{0.1,1,10}、gamma=scale，固定 FSFC alpha=0.8、c_lam=0.01 與官方 SOFT 步驟。以三折 macro-F1 的等權平均選設定；同分優先較小 k，再較小 C。選擇存檔後才以完整官方 train 重訓並評估 test。這次沒有重搜正則化強度，也沒有重跑 LR／Raw SVM。
+
+| 方法 | k / C | CV macro-F1 ± SD | Test accuracy | Test macro-F1 | 通道數 | 最終流程秒數 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| FPCA + SVM | 24 / 10 | 0.9866 ± 0.0160 | 0.9551 | 0.9550 | 9 | 0.503 |
+| FSFC | 16 / — | 0.7687 ± 0.0464 | 0.7026 | 0.7006 | 7 | 12.532 |
+| FSFC + SVM | 32 / 10 | 0.9833 ± 0.0159 | 0.9506 | 0.9505 | 8 | 20.130 |
+
+SD 為三折分數的 population standard deviation，不是信賴區間。最終流程包含標準化／FPCA fit、train/test transform、模型（含 FSFC selector）訓練、test decision score 與 prediction；不含資料載入、CV、存檔、驗證及繪圖。完整 CV 搜尋共 85.824 秒，FPCA 與 selector 共用快取，不能把各方法時間直接相加。這些都是單次計時。
+
+同一套三折 CV 下，k=8 的最佳 FPCA + SVM / FSFC + SVM 平均 F1 分別為 0.9690 / 0.9550；提高 k 後為 0.9866 / 0.9833，支持擴大表示維度有助這兩條 pipeline 的驗證表現。Standalone FSFC 的 CV 僅由 0.7674 升至 0.7687，test 則由歷史 0.7183 降至 0.7006，因此不能宣稱全面改善。
+
+Hybrid test F1 從前輪 0.9247 提高至 0.9505（+2.59 個百分點），但通道數 7→8、最終時間約 8.031→20.130 秒；前後也同時改了 CV 協定及 C，因此 test 改善不能全部歸因於 k。新 hybrid 比同輪 FPCA + SVM 低 0.45 個百分點，少一通道（11.1%），仍無速度優勢。前輪 Raw SVM F1=0.9562 僅為歷史參考，其選參數採舊單次 holdout，不能標成相同三折協定的比較。
+
+Hybrid 最終僅移除 body_acc_x，保留其餘八通道，k=32 平均保留 91.61% 變異。Standalone FSFC 移除 body_acc_x/y，保留七通道，k=16 保留 76.98%。Hybrid confusion matrix（列為真實、欄為預測；downstairs/upstairs）為 [[405,15],[29,442]]，錯誤 44 筆，前輪為 67 筆。通道選取不等同移除實體感測器。
+
+12 次 CV selector fit 中 11 次通過；第 3 折 k=24 在初始 DAL 達迭代上限未收斂（primal KKT residual≈0.944），已保存 traceback，沒有放寬容忍值或用失敗模型預測。該 k 的 FSFC 與三組 hybrid 候選均不具選取資格；84 筆候選／折紀錄中 80 筆成功、4 筆失敗或依賴失敗。最終兩個 FSFC pipeline 都通過收斂與 primal KKT 檢查。所有已存模型重載後都重現 891 筆 test 預測，且檢查了受試者互斥與 training-only 均值。
+
+這是看過前輪 test 後設計的**探索性優化**；本輪設定只依 CV 選取，但同一 test 的重複使用仍限制確認性結論。不可宣稱顯著優於 baseline 或已證實等效。
+
+主要檔案：[結果表](results/har/optimization/results.csv)、[CV 全表](results/har/optimization/cv_summary.csv)、[最佳設定](results/har/optimization/best_cv.json)、[分割資訊](results/har/optimization/cv_manifest.csv)、[逐筆 test 預測](results/har/optimization/test_predictions.csv)、[診斷與錯誤](results/har/optimization/fold_diagnostics.json)、[版本與來源雜湊](results/har/optimization/environment.json)、[驗證紀錄](results/har/optimization/verification.json)。CV manifest 的 `split` 保留舊分割供追溯，本輪請以 `validation_fold` 欄位為準。
+
+圖表：[k 與 CV／解釋變異](results/har/optimization/cv_components.png)、[選取穩定性](results/har/optimization/channel_stability.png)、[方法比較](results/har/optimization/method_comparison.png)、[confusion matrices](results/har/optimization/confusion_matrices.png)。CV 圖排除未完整成功的 k=24 FSFC／hybrid 點；穩定性圖的 k=24 計數僅有兩個成功 fit，不可解讀失敗為通道被拒絕。
+
+在既有 Anaconda Prompt 重跑（沿用已準備資料；會覆寫 optimization 輸出）：
+
+```bat
+conda activate fsfc
+cd /d C:\Users\ASUS\funGCN
+python optimize_har.py --smoke
+python optimize_har.py
+```
+
+### English report supplement: exploratory optimization
+
+We investigated whether the original eight-component representation restricted predictive performance. Using only the official training set, we constructed three subject-disjoint folds (14 training and seven validation participants per fold; seed 54). Pointwise standardization and channel-specific FPCA were fitted separately within each fold. We evaluated 8, 16, 24 and 32 components per channel, with SVM C in {0.1, 1, 10} and gamma=scale. FSFC regularization remained fixed at alpha=0.8 and c_lam=0.01, including the official SOFT adaptation. Configurations were selected by mean validation macro-F1 across all three folds before refitting on the complete official training set.
+
+The selected FPCA + SVM (k=24, C=10) achieved test accuracy 0.9551 and macro-F1 0.9550 with nine channels. FSFC + SVM (k=32, C=10) achieved accuracy 0.9506 and macro-F1 0.9505 with eight channels, compared with the previous hybrid macro-F1 of 0.9247 using seven channels. Standalone FSFC (k=16) achieved macro-F1 0.7006 and did not improve. The hybrid retained 91.61% of standardized channel variance on average, but required 20.130 seconds for final preprocessing, fitting and prediction, compared with 0.503 seconds for FPCA + SVM. Thus, improved hybrid prediction came with weaker channel reduction and greater computational cost. One k=24 FSFC fold failed convergence checks; configurations requiring that selector were excluded. All final models passed convergence checks where applicable and reproduced their saved predictions. Because this optimization followed inspection of earlier test results, it is exploratory; neither statistical superiority nor equivalence is claimed. Changes in k, C and validation protocol prevent attributing historical test gains solely to FPCA rank.
+
+## 前一輪實驗紀錄
+
 本實驗依據 Boschi et al. 的 **A New Computationally Efficient Algorithm to solve Feature Selection for Functional Data Classification in High-dimensional Spaces**，ICML 2024，PMLR 235:4383–4402。使用官方 IBM/funGCN 的 FPCA 與 DAL 核心，將九通道 HAR 曲線用於上樓／下樓分類。這是新資料集上的應用實驗，不是論文高維模擬結果的重現。
 
-實際測試結果：FSFC 選出 7／9 通道；FSFC + SVM 的 macro-F1 為 0.9247，全部通道 SVM 為 0.9404。減少 22.2% 通道的代價為 macro-F1 下降 1.58 個百分點。本次沒有證據支持 FSFC 提高準確率或端到端訓練速度。
+最新五方法結果：未壓縮 Raw SVM 的 macro-F1 為 **0.9562**，FPCA + SVM 為 **0.9404**，FSFC + SVM 為 **0.9247**。FSFC 選出 7／9 通道；相較 FPCA + SVM，macro-F1 下降 1.58 個百分點；相較 Raw SVM 則下降 3.15 個百分點。本次沒有證據支持 FSFC 提高準確率或端到端訓練速度。
+
+## 新增未壓縮 SVM 的延伸實驗
+
+這是第一輪 test 結果已觀察後新增的探索性 baseline，並非事前完全固定的確認性實驗。Raw 指「不做 FPCA 或通道選取」：仍使用官方已濾波切窗的訊號，並以 training 統計做逐通道逐時間點標準化，再將 `9 × 128` 攤平成 1,152 維。沿用原本 seed=54 的受試者分割。標準化公式與 FPCA pipeline 相同，但沒有基底投影。
+
+搜尋 C ∈ {0.1,1,10}、gamma ∈ {scale,0.01,0.1}，與既有 SVM 的搜尋值一致；九組皆收斂、無警告。以 validation macro-F1 選出 C=10、gamma=scale，validation macro-F1=1.0000。設定存檔後才用完整官方 train 重訓並評估 test；沒有根據這次 test 結果再調整設定。`gamma=scale` 會依表示的維度和變異計算數值，Raw SVM 最終為約 0.00086806，不能理解為三種 SVM 使用相同數值 gamma。
+
+| Method | Input dimensions | Channels | Test accuracy | Test macro-F1 | Final seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw SVM | 1152 | 9 | 0.9562 | 0.9562 | 1.639 |
+| Logistic Regression on FPCA | 72 | 9 | 0.7284 | 0.7275 | 0.406 |
+| FPCA + SVM | 72 | 9 | 0.9405 | 0.9404 | 0.454 |
+| FSFC | 56 | 7 | 0.7183 | 0.7183 | 7.940 |
+| FSFC + SVM | 56 | 7 | 0.9248 | 0.9247 | 8.031 |
+
+Raw SVM 比 FPCA + SVM 的 macro-F1 高約 1.58 個百分點，但流程較慢；FSFC + SVM 比 Raw SVM 低約 3.15 個百分點，且整體流程較慢。Raw SVM 錯 39 筆、FPCA + SVM 錯 53 筆、hybrid 錯 67 筆。這些是不同 pipeline 各自選參數後的比較，不能將差異全部視為純粹移除 FPCA 或純粹移除通道的因果效果。
+
+Raw SVM 最終時間拆分：前處理 0.103 s、fit 0.808 s、decision score 與 prediction 0.728 s，總計 1.639 s；搜尋另計 9.113 s。其餘四方法沿用第一輪實測時間，沒有為這次比較重跑，因此是同環境不同執行批次的單次 wall-time 觀察，不是嚴格的多次計時 benchmark。Raw SVM 也包含 decision score 與 label prediction，與原流程的計時範圍一致。
+
+原本四方法結果完整保留在 [formal](results/har/formal)，其中舊名稱 `SVM` 指 **FPCA + SVM**。五方法彙整在 [extended](results/har/extended)：[結果表](results/har/extended/results.csv)、[比較圖](results/har/extended/method_comparison.png)、[五方法混淆矩陣](results/har/extended/confusion_matrices.png)、[Raw SVM 調參紀錄](results/har/extended/raw_svm_validation_trials.json)、[模型與統計驗證](results/har/extended/raw_svm_verification.json)。舊模型、參數與預測仍以 formal 為原始來源；extended 另存新模型與彙整結果。原始結果檔案已用 SHA-256 確認未被修改。
+
+新增腳本：[run_raw_svm.py](run_raw_svm.py)。已有第一輪結果時只需：
+
+```bat
+conda activate fsfc
+python run_raw_svm.py --smoke
+python run_raw_svm.py
+python plot_results.py --results results/har/extended
+```
+
+相較原論文，新增 Raw SVM 在「直接使用曲線取樣值」這點更接近 Appendix B 的 baseline；仍使用本專案 HAR、sklearn、受試者 holdout 與 validation 調參，並非原文 kernlab 預設設定的逐項重現。
 
 ## 重跑方式
 
@@ -15,9 +91,12 @@ python prepare_har.py
 python run_har.py --smoke
 python run_har.py
 python plot_results.py
+python run_raw_svm.py --smoke
+python run_raw_svm.py
+python plot_results.py --results results/har/extended
 ```
 
-所有資料／輸出路徑皆相對於 repository 根目錄。既有資料位於 `data/UCI HAR Dataset`，不用重新下載。四行 Python 命令依序完成資料整理、小規模驗證、正式比較、繪圖。重跑會更新同名輸出；需要比較不同實驗時，可將相同的 `--output results/har_second` 傳給前兩支程式，再用 `plot_results.py --results results/har_second/formal` 繪圖。
+所有資料／輸出路徑皆相對於 repository 根目錄。既有資料位於 `data/UCI HAR Dataset`，不用重新下載。先完成第一輪四方法，再新增 Raw SVM 與五方法繪圖。重跑會更新同名輸出；需要比較不同實驗時，可將相同的 `--output results/har_second` 傳給 prepare_har、run_har、run_raw_svm，再用 `plot_results.py --results results/har_second/extended` 繪圖。以下未特別註明的 formal 紀錄與統計描述第一輪實驗。
 
 採用既有 `fsfc` Conda 環境：Python 3.12.16、NumPy 2.5.5、SciPy 1.18.1、scikit-learn 1.9.1。完整版本在 [environment.json](results/har/formal/environment.json)，保留原有 requirements lock。PDF 閱讀新增的 pypdf / PyMuPDF 不參與模型運算。
 
@@ -87,12 +166,12 @@ repository commit 為 `7d10ec81223ca22ec6b33dbfb95e9331132faead`。沿用執行�
 
 驗證已確認：三組 subject 不重疊；training/validation indices 完整且無交集；最終均值與標準差恰由完整官方 train 計算；transform 不改變已學得參數；四個儲存模型重新載入後完全重現各 891 筆測試預測；由預測重算的 accuracy/macro-F1 與結果表一致；最佳設定確為成功 validation 候選的最大 macro-F1。
 
-## 實際結果與時間定義
+## 第一輪四方法結果與時間定義
 
 | Method | Test accuracy | Test macro-F1 | Channels | Final pipeline seconds | Search seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Logistic Regression | 0.7284 | 0.7275 | 9 | 0.406 | 0.758 |
-| SVM | 0.9405 | 0.9404 | 9 | 0.454 | 3.599 |
+| FPCA + SVM (原檔名稱 SVM) | 0.9405 | 0.9404 | 9 | 0.454 | 3.599 |
 | FSFC | 0.7183 | 0.7183 | 7 | 7.940 | 36.309 |
 | FSFC + SVM | 0.9248 | 0.9247 | 7 | 8.031 | 49.456 |
 
@@ -114,13 +193,15 @@ Search seconds 計入各方法所有候選 fit/predict/validation scoring（含�
 
 We applied the FSFC method of Boschi et al. (ICML 2024), *A New Computationally Efficient Algorithm to solve Feature Selection for Functional Data Classification in High-dimensional Spaces*, to binary upstairs versus downstairs recognition in UCI HAR. Each observation comprised nine inertial signal channels sampled at 128 time points. We retained the official subject-separated test set (891 windows from nine participants) and divided the official training set into training (1,485 windows, 15 participants) and validation (574 windows, six participants) using a fixed subject-grouped split with seed 54. Pointwise channel standardization and channel-specific FPCA were estimated exclusively on the training partition. We reused the official IBM/funGCN FPCA and Dual Augmented Lagrangian solver, including the SOFT adaptive group elastic-net reweighting step. Each channel formed a group of k FPCA scores.
 
-We compared logistic regression and an RBF SVM on all channels, standalone FSFC, and an RBF SVM restricted to FSFC-selected channels. Hyperparameters were selected by validation macro-F1 over a prespecified small grid. The complete adaptive FSFC pipeline was evaluated for each candidate; the hybrid pipeline jointly selected its FSFC and SVM settings. After fixing the settings, we refitted preprocessing and all model stages on the combined training and validation partitions and evaluated the official test set. We excluded degenerate adaptive candidates and verified solver convergence with both the official criterion and an independent primal group KKT check. Runtime measurements include final preprocessing, fitting and prediction, with hyperparameter search reported separately.
+Initially, we compared logistic regression and an RBF SVM on all-channel FPCA scores, standalone FSFC, and an RBF SVM restricted to FSFC-selected channels. Hyperparameters were selected by validation macro-F1 over a prespecified small grid. The complete adaptive FSFC pipeline was evaluated for each candidate; the hybrid pipeline jointly selected its FSFC and SVM settings. After fixing the settings, we refitted preprocessing and all model stages on the combined training and validation partitions and evaluated the official test set. We excluded degenerate adaptive candidates and verified solver convergence with both the official criterion and an independent primal group KKT check. Runtime measurements include final preprocessing, fitting and prediction, with hyperparameter search reported separately.
+
+As an exploratory extension after observing the initial test results, we added an RBF SVM on standardized sampled curves without FPCA (1,152 dimensions). It used the same subject split and C/gamma search values as the existing SVM. Validation selected C=10 and gamma=scale before final refitting and test evaluation. This baseline more closely follows the paper's use of sampled curves, while retaining our HAR evaluation protocol. The previous models and predictions were retained unchanged.
 
 ### Results and discussion
 
-The all-channel SVM achieved the highest test accuracy (0.9405) and macro-F1 (0.9404). FSFC selected seven of nine channels, and the FSFC + SVM pipeline achieved accuracy 0.9248 and macro-F1 0.9247. Thus, a 22.2% reduction in channel count was accompanied by a 1.58 percentage-point reduction in macro-F1 relative to the full SVM. Standalone FSFC achieved macro-F1 0.7183, compared with 0.7275 for logistic regression. Final pipeline runtimes were 0.406 s for logistic regression, 0.454 s for SVM, 7.940 s for FSFC and 8.031 s for FSFC + SVM. FSFC therefore provided a modest channel reduction but did not improve predictive performance or end-to-end runtime in this experiment.
+The uncompressed SVM achieved the highest observed test accuracy (0.9562) and macro-F1 (0.9562), followed by FPCA + SVM (accuracy 0.9405; macro-F1 0.9404). FSFC selected seven of nine channels, and FSFC + SVM achieved accuracy 0.9248 and macro-F1 0.9247. This represents a 22.2% channel reduction with a 1.58 percentage-point macro-F1 decrease relative to FPCA + SVM and a 3.15 percentage-point decrease relative to uncompressed SVM. Standalone FSFC achieved macro-F1 0.7183 versus 0.7275 for logistic regression. Final pipeline wall times were 1.639 s for uncompressed SVM, 0.454 s for FPCA + SVM, 0.406 s for logistic regression, 7.940 s for FSFC and 8.031 s for FSFC + SVM. The new baseline was timed in a later run; these are single-run measurements rather than repeated benchmark estimates. FPCA reduced the observed SVM pipeline time at a performance cost, whereas the FSFC hybrid did not improve predictive performance or total runtime over either SVM baseline.
 
-These findings concern a low-dimensional problem with only nine functional variables, unlike the high-dimensional settings motivating FSFC. The strong RBF SVM results relative to both linear models suggest that nonlinear relationships in the FPCA representation are useful for this task, although this experiment does not isolate the mechanism. All selected configurations used eight components per channel, the upper boundary of the grid; on the final training set, these components explained an average of 63.54% of standardized channel variation. The restricted grid may therefore limit the linear models. Channel membership also changed after refitting despite the selected count remaining seven. A single validation partition, nine test participants, and correlated overlapping windows limit claims about selection stability and statistical equivalence. No significance or noninferiority claim is made, and no hyperparameters were revised after inspecting test results.
+These findings concern a low-dimensional problem with only nine functional variables, unlike the high-dimensional settings motivating FSFC. The strong RBF SVM results relative to both linear models suggest that nonlinear relationships may be useful, although this experiment does not isolate the mechanism. All FPCA-based selected configurations used eight components per channel, the upper boundary of the grid; these explained an average of 63.54% of standardized channel variation on the final training set. The restricted representation grid may limit performance. Channel membership changed after refitting despite the count remaining seven. A single validation partition, nine test participants, and correlated overlapping windows limit claims about stability and statistical equivalence. No significance or noninferiority claim is made. The additional baseline is exploratory; its hyperparameters were chosen using validation, not by selecting among test outcomes.
 
 ### Reference
 

@@ -14,9 +14,9 @@ from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
 def main(folder):
     results = pd.read_csv(folder / "results.csv")
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
-    names = results.method.str.replace("Logistic Regression", "Logistic\nRegression").str.replace(" + ", " +\n", regex=False)
+    names = results.method.str.replace("Logistic Regression", "Logistic\nRegression").str.replace(" + ", " +\n", regex=False).str.replace("Raw SVM", "Raw\nSVM")
     x = np.arange(len(results))
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.5))
+    fig, axes = plt.subplots(1, 3, figsize=(max(13, len(results) * 3), 4.8))
     for offset, metric, color in [(-0.19, "accuracy", "#3569a8"), (0.19, "macro_f1", "#df9143")]:
         bars = axes[0].bar(x + offset, results[metric], width=.38, label=metric.replace("_", " "), color=color)
         if metric == "macro_f1":
@@ -35,7 +35,7 @@ def main(folder):
         ax.grid(axis="y", alpha=.15)
         ax.set_axisbelow(True)
     fig.suptitle("UCI HAR: upstairs vs downstairs | subject-disjoint evaluation", fontsize=13)
-    fig.text(.5, .01, "Runtime: refit scaling + FPCA, transform test, fit model/selector, predict. Search excluded.", ha="center", fontsize=9)
+    fig.text(.5, .01, "Runtime: refit preprocessing (FPCA where applicable), transform test, fit model/selector, predict. Search excluded.", ha="center", fontsize=9)
     fig.tight_layout(rect=(0, .05, 1, .95))
     fig.savefig(folder / "method_comparison.png", dpi=180)
     plt.close(fig)
@@ -63,13 +63,16 @@ def main(folder):
     plt.close(fig)
 
     predictions = pd.read_csv(folder / "test_predictions.csv")
-    fig, axes = plt.subplots(2, 2, figsize=(9, 8))
+    nrows = (len(results) + 1) // 2
+    fig, axes = plt.subplots(nrows, 2, figsize=(9, 4 * nrows), squeeze=False)
     for ax, method in zip(axes.flat, results.method):
         frame = predictions[predictions.method == method]
         cm = confusion_matrix(frame.label, frame.prediction, labels=[0, 1])
         ConfusionMatrixDisplay(cm, display_labels=["Downstairs", "Upstairs"]).plot(
             ax=ax, cmap="Blues", colorbar=False, values_format="d")
         ax.set_title(method)
+    for ax in axes.flat[len(results):]:
+        ax.set_visible(False)
     fig.suptitle("Official test confusion matrices (891 windows)")
     fig.tight_layout()
     fig.savefig(folder / "confusion_matrices.png", dpi=180)

@@ -1,0 +1,49 @@
+{
+  "k": [
+    8,
+    16,
+    24,
+    32
+  ],
+  "C": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "alpha": 0.8,
+  "c_lam": 0.01,
+  "gamma": "scale",
+  "seed": 54,
+  "fold_subjects": [
+    [
+      11,
+      17,
+      16,
+      30,
+      29,
+      8,
+      1
+    ],
+    [
+      5,
+      23,
+      6,
+      15,
+      22,
+      27,
+      28
+    ],
+    [
+      21,
+      19,
+      26,
+      14,
+      7,
+      25,
+      3
+    ]
+  ],
+  "smoke": false,
+  "selection": "mean fold macro-F1; ties prefer smaller k then smaller C",
+  "exploratory": "Official test has been observed in previous experiments."
+}

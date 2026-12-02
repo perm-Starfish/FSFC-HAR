@@ -1,0 +1,64 @@
+{
+  "choice": {
+    "method": "FSFC + SVM",
+    "k": 32,
+    "C": 10.0,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9832557157904024,
+    "std_macro_f1": 0.015929724712632237,
+    "mean_channels": 7.333333333333333,
+    "mean_runtime_seconds": 10.236380100095024
+  },
+  "diagnostics": {
+    "initial": {
+      "converged": true,
+      "iterations": 116,
+      "dual_kkt": 8.938046836845267e-07,
+      "primal_kkt": 1.4919145723395132e-06,
+      "relative_dual_gap": 1.1902401519735959e-07,
+      "selected": 8
+    },
+    "adaptive": {
+      "converged": true,
+      "iterations": 123,
+      "dual_kkt": 9.971322922107075e-07,
+      "primal_kkt": 2.643623560361458e-06,
+      "relative_dual_gap": 7.327062352203754e-09,
+      "selected": 8
+    },
+    "lam1": 34.15685729019653,
+    "lam2": 8.53921432254913,
+    "weights": [
+      1.234091473067029,
+      0.6052356251086308,
+      1.1093153389456432,
+      1.1570361522263064,
+      1.430555653115839,
+      0.2690606740947515,
+      0.8688668934976528,
+      3.825592286851531
+    ]
+  },
+  "selected_channels": [
+    "body_acc_y",
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "variance_explained": 0.916089384432837,
+  "confusion_matrix": [
+    [
+      405,
+      15
+    ],
+    [
+      29,
+      442
+    ]
+  ]
+}

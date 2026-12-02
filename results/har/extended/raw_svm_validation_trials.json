@@ -1,0 +1,146 @@
+[
+  {
+    "method": "Raw SVM",
+    "C": 0.1,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 0.9163763066202091,
+    "macro_f1": 0.9155727155727156,
+    "iterations": [
+      710
+    ],
+    "resolved_gamma": 0.0008680555555555555,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 0.8043806999921799
+  },
+  {
+    "method": "Raw SVM",
+    "C": 0.1,
+    "gamma": 0.01,
+    "status": "ok",
+    "accuracy": 0.5174216027874564,
+    "macro_f1": 0.3409873708381171,
+    "iterations": [
+      1596
+    ],
+    "resolved_gamma": 0.01,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 1.086151200113818
+  },
+  {
+    "method": "Raw SVM",
+    "C": 0.1,
+    "gamma": 0.1,
+    "status": "ok",
+    "accuracy": 0.5174216027874564,
+    "macro_f1": 0.3409873708381171,
+    "iterations": [
+      2266
+    ],
+    "resolved_gamma": 0.1,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 1.294662500033155
+  },
+  {
+    "method": "Raw SVM",
+    "C": 1.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 0.9982578397212544,
+    "macro_f1": 0.998255504733539,
+    "iterations": [
+      1755
+    ],
+    "resolved_gamma": 0.0008680555555555555,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 0.5983478999696672
+  },
+  {
+    "method": "Raw SVM",
+    "C": 1.0,
+    "gamma": 0.01,
+    "status": "ok",
+    "accuracy": 0.5174216027874564,
+    "macro_f1": 0.3409873708381171,
+    "iterations": [
+      2561
+    ],
+    "resolved_gamma": 0.01,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 1.0789912999607623
+  },
+  {
+    "method": "Raw SVM",
+    "C": 1.0,
+    "gamma": 0.1,
+    "status": "ok",
+    "accuracy": 0.5174216027874564,
+    "macro_f1": 0.3409873708381171,
+    "iterations": [
+      2607
+    ],
+    "resolved_gamma": 0.1,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 1.082304999930784
+  },
+  {
+    "method": "Raw SVM",
+    "C": 10.0,
+    "gamma": "scale",
+    "status": "ok",
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "iterations": [
+      2075
+    ],
+    "resolved_gamma": 0.0008680555555555555,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 0.635313400067389
+  },
+  {
+    "method": "Raw SVM",
+    "C": 10.0,
+    "gamma": 0.01,
+    "status": "ok",
+    "accuracy": 0.5174216027874564,
+    "macro_f1": 0.3409873708381171,
+    "iterations": [
+      3289
+    ],
+    "resolved_gamma": 0.01,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 1.3416595999151468
+  },
+  {
+    "method": "Raw SVM",
+    "C": 10.0,
+    "gamma": 0.1,
+    "status": "ok",
+    "accuracy": 0.5174216027874564,
+    "macro_f1": 0.3409873708381171,
+    "iterations": [
+      4104
+    ],
+    "resolved_gamma": 0.1,
+    "channels": 9,
+    "input_dimensions": 1152,
+    "warnings": [],
+    "fit_predict_seconds": 1.0750881000421941
+  }
+]

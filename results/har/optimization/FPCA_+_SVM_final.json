@@ -1,0 +1,36 @@
+{
+  "choice": {
+    "method": "FPCA + SVM",
+    "k": 24,
+    "C": 10.0,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9866196090669748,
+    "std_macro_f1": 0.01599655387728851,
+    "mean_channels": 9.0,
+    "mean_runtime_seconds": 0.2593698332396646
+  },
+  "diagnostics": {},
+  "selected_channels": [
+    "body_acc_x",
+    "body_acc_y",
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "variance_explained": 0.8562864283989129,
+  "confusion_matrix": [
+    [
+      409,
+      11
+    ],
+    [
+      29,
+      442
+    ]
+  ]
+}

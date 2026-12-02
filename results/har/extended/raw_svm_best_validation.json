@@ -1,0 +1,16 @@
+{
+  "method": "Raw SVM",
+  "C": 10.0,
+  "gamma": "scale",
+  "status": "ok",
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "iterations": [
+    2075
+  ],
+  "resolved_gamma": 0.0008680555555555555,
+  "channels": 9,
+  "input_dimensions": 1152,
+  "warnings": [],
+  "fit_predict_seconds": 0.635313400067389
+}
