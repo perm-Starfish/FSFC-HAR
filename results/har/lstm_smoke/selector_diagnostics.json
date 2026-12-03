@@ -1,0 +1,46 @@
+[
+  {
+    "fold": 0,
+    "k": 16,
+    "status": "ok",
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 132,
+        "dual_kkt": 6.830967594031956e-07,
+        "primal_kkt": 7.091921980248658e-07,
+        "relative_dual_gap": 1.2075327829177132e-07,
+        "selected": 8
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 146,
+        "dual_kkt": 5.589253341025906e-07,
+        "primal_kkt": 2.745923405379651e-06,
+        "relative_dual_gap": 1.8731050618336083e-07,
+        "selected": 6
+      },
+      "lam1": 4.526469416312935,
+      "lam2": 1.1316173540782335,
+      "weights": [
+        13.5142449478018,
+        1.455758382132391,
+        0.3638542284816946,
+        0.5778381695398597,
+        0.32437944290209747,
+        0.44103866833573174,
+        0.4291204267414755,
+        0.3610334628355706
+      ]
+    },
+    "selected_channels": [
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y"
+    ],
+    "seconds": 0.6024367001373321
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "best_epoch": 8,
+  "epochs_run": 8,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3112730740227127
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.09289719088427313
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.07838121362685463
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.02755224102277593
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.05267480708309958
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.06272104714606762
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.025533425727078438
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.020587027613482935
+    }
+  ],
+  "stopping": "fixed_epochs",
+  "fit_seconds": 15.325745900161564,
+  "saved_predictions_match": true,
+  "confusion_matrix": [
+    [
+      378,
+      42
+    ],
+    [
+      0,
+      471
+    ]
+  ]
+}

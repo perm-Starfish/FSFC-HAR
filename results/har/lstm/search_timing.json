@@ -1,0 +1,4 @@
+{
+  "wall_seconds": 270.05788029986434,
+  "note": "Includes fold preprocessing, FSFC, all candidate training, validation, checkpoint I/O; shared selector cached."
+}

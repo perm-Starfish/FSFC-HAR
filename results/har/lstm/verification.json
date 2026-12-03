@@ -1,0 +1,15 @@
+{
+  "prior_outputs_unchanged": true,
+  "subject_disjoint": true,
+  "training_only_preprocessing": true,
+  "test_not_used_for_stopping_or_seed_selection": true,
+  "all_saved_predictions_reproduced": true,
+  "prediction_rows": 5346,
+  "seeds": [
+    54,
+    55,
+    56
+  ],
+  "independent_csv_metrics_and_seed_summary_match": true,
+  "unique_891_test_windows_per_seed": true
+}

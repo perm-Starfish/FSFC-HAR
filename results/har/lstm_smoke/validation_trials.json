@@ -1,0 +1,87 @@
+[
+  {
+    "method": "LSTM",
+    "fold": 0,
+    "learning_rate": 0.001,
+    "seed": 54,
+    "status": "ok",
+    "accuracy": 0.65,
+    "macro_f1": 0.6194503171247357,
+    "best_epoch": 1,
+    "epochs_run": 2,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.6963918169339498,
+        "validation_loss": 0.6856498718261719,
+        "accuracy": 0.65,
+        "macro_f1": 0.6194503171247357
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.6817187031110128,
+        "validation_loss": 0.6798537969589233,
+        "accuracy": 0.6,
+        "macro_f1": 0.595959595959596
+      }
+    ],
+    "stopping": "epoch_cap",
+    "fit_seconds": 0.8962302000727504,
+    "channels": 9,
+    "selected_channels": [
+      "body_acc_x",
+      "body_acc_y",
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "preprocess_seconds": 0.01649020006880164,
+    "selector_seconds": 0.0,
+    "trial_wall_seconds": 0.9812225999776274
+  },
+  {
+    "method": "FSFC + LSTM",
+    "fold": 0,
+    "learning_rate": 0.001,
+    "seed": 54,
+    "status": "ok",
+    "accuracy": 0.49166666666666664,
+    "macro_f1": 0.4316328907523876,
+    "best_epoch": 2,
+    "epochs_run": 2,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.6916714668273926,
+        "validation_loss": 0.6976467370986938,
+        "accuracy": 0.425,
+        "macro_f1": 0.2982456140350877
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.6834184288978576,
+        "validation_loss": 0.6878045797348022,
+        "accuracy": 0.49166666666666664,
+        "macro_f1": 0.4316328907523876
+      }
+    ],
+    "stopping": "epoch_cap",
+    "fit_seconds": 0.6007805000990629,
+    "channels": 6,
+    "selected_channels": [
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y"
+    ],
+    "preprocess_seconds": 0.008866900112479925,
+    "selector_seconds": 0.6024367001373321,
+    "trial_wall_seconds": 0.645675899926573
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "choice": {
+    "method": "LSTM",
+    "learning_rate": 0.003,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9841771925811308,
+    "std_macro_f1": 0.014351601424538559,
+    "final_epochs": 6
+  },
+  "selected_channels": [
+    "body_acc_x",
+    "body_acc_y",
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "selector_diagnostics": {},
+  "selector_seconds": 0.0,
+  "preprocess_seconds": 0.070245600072667
+}

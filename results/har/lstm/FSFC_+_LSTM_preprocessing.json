@@ -1,0 +1,53 @@
+{
+  "choice": {
+    "method": "FSFC + LSTM",
+    "learning_rate": 0.003,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9807965874491827,
+    "std_macro_f1": 0.00993850482517804,
+    "final_epochs": 8
+  },
+  "selected_channels": [
+    "body_acc_z",
+    "body_gyro_x",
+    "body_gyro_y",
+    "body_gyro_z",
+    "total_acc_x",
+    "total_acc_y",
+    "total_acc_z"
+  ],
+  "selector_diagnostics": {
+    "initial": {
+      "converged": true,
+      "iterations": 116,
+      "dual_kkt": 7.489772221534576e-07,
+      "primal_kkt": 9.734016073082557e-07,
+      "relative_dual_gap": 7.508707784499333e-09,
+      "selected": 9
+    },
+    "adaptive": {
+      "converged": true,
+      "iterations": 117,
+      "dual_kkt": 5.020589365722905e-07,
+      "primal_kkt": 7.549681028153154e-07,
+      "relative_dual_gap": 1.0699610184753189e-07,
+      "selected": 7
+    },
+    "lam1": 34.144045426487985,
+    "lam2": 8.536011356621994,
+    "weights": [
+      11.53423105853655,
+      13.933585429155695,
+      0.977493933880779,
+      1.3766855504570743,
+      1.7612102766529152,
+      1.6397438988900457,
+      0.28505184566539743,
+      0.7363917791772395,
+      3.7618863561667677
+    ]
+  },
+  "selector_seconds": 11.63510309997946,
+  "preprocess_seconds": 0.06637139990925789
+}

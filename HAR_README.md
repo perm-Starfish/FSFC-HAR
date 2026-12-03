@@ -1,8 +1,60 @@
 # FSFC on UCI HAR
 
+## 新增 LSTM 分支：HAR temporal adaptation
+
+**已完成 smoke、12組CV候選及兩方法各3個seed的正式重訓。** 最終結果如下；±是三個seed的population SD，不是confidence interval。
+
+| Method | Test accuracy mean ± SD | Test macro-F1 mean ± SD | Channels | LR / epochs | Mean final pipeline |
+| --- | --- | --- | ---: | --- | ---: |
+| LSTM | 0.9596 ± 0.0090 | 0.9594 ± 0.0092 | 9 | .003 / 6 | 11.270 s |
+| FSFC + LSTM (temporal) | 0.9574 ± 0.0195 | 0.9572 ± 0.0195 | 7 | .003 / 8 | 26.743 s |
+
+三折CV的最佳平均F1：LSTM .9842±.0144、FSFC+LSTM .9808±.0099（此處SD跨fold，與test跨seed SD不同）。CV搜尋共270.058s。所有候選正常完成；各fold和final FSFC均通過DAL/KKT檢查。六個保存模型重載後重現各891筆預測，合計5,346筆；舊實驗輸出雜湊未變。
+
+| Seed | LSTM test macro-F1 | FSFC + LSTM test macro-F1 |
+| --- | ---: | ---: |
+| 54 | .9561 | .9831 |
+| 55 | .9719 | .9360 |
+| 56 | .9502 | .9523 |
+
+平均而言，FSFC+LSTM少用22.2%通道，macro-F1低0.23個百分點，但變動較大、總流程較慢。不能只取seed54的.9831宣稱優於LSTM；也不能因平均差小而宣稱等效。最終移除body_acc_x/y，保留body_acc_z、body_gyro_x/y/z、total_acc_x/y/z。FSFC selector成本11.635s，LSTM訓練平均10.984s，FSFC+LSTM訓練平均14.821s（各自CV選出的epochs為6與8，因此時間差不只是通道數效果）。
+
+跨分支參考：B的FPCA+SVM F1=.9550、FSFC+SVM=.9505；C的兩LSTM平均=.9594/.9572。B與C使用相同subject folds，但C增加early stopping並有3-seed報告；Raw SVM .9562仍屬舊holdout結果。這些數字不構成顯著性排行榜。
+
+資料與圖表：[平均結果](results/har/lstm/results.csv)、[逐seed結果](results/har/lstm/results_by_seed.csv)、[CV全表](results/har/lstm/cv_summary.csv)、[最佳設定](results/har/lstm/best_cv.json)、[test逐筆預測](results/har/lstm/test_predictions.csv)、[跨分支比較](results/har/lstm/comparison.csv)、[比較圖](results/har/lstm/method_comparison.png)、[學習曲線](results/har/lstm/learning_curves.png)、[六組confusion matrices](results/har/lstm/confusion_matrices.png)、[驗證](results/har/lstm/verification.json)。
+
+程式：[run_lstm_har.py](run_lstm_har.py)。本分支比較 **LSTM** 與 **FSFC + LSTM (temporal HAR adaptation)**；兩者輸入均為標準化後的 `N × 128 × channels` 時間序列，不把 FPC component 當成時間點。使用 [optimization 的三折受試者分割](results/har/optimization/cv_manifest.csv)，稱為 stage C，延續相同 folds，但另有 neural-network training/early-stopping 設計。
+
+**與原論文的差異：** 正式論文 Section 3 說 r-SVM/r-LSTM 使用所選特徵的 FPC representation；Appendix B 說普通 LSTM 使用曲線取樣值，兩層各50 units、ReLU、softmax、Adam、batch32、200 epochs。先前將 r-LSTM 直接解釋為所選通道原始序列不夠精確。本分支為清楚比較 HAR 的通道縮減，兩組均保留128點真實時間順序，並沿用已安裝的 PyTorch 標準 tanh/sigmoid LSTM；因此是 HAR 調整版，不是原文 r-LSTM 的逐項重現。兩層50 units、兩類 logits、cross-entropy（推論時softmax）、Adam、batch32；沒有dropout。CPU單執行緒與 deterministic algorithms；梯度裁切norm1。
+
+選參數使用 seed54，在三折各自搜尋 learning rate={0.001,0.003}，最多60 epochs，validation macro-F1 連續8 epochs沒有嚴格提升即停止，保留最早的最佳epoch。兩方法使用相同候選與規則；各自按三折平均F1選learning rate，同分取較小值。**最終epochs取該設定三折最佳epochs的中位數**，再用全部官方train固定epochs訓練，不用test early stopping。CV分數同時用於early stopping及選參數，並非nested CV無偏估計。
+
+FSFC selector固定使用前輪standalone FSFC的CV選擇 k=16、alpha=.8、c_lam=.01，並在每折training上重新fit scaling、FPCA及官方兩階段DAL/SOFT。它沒有直接沿用SVM專用的k32，也不根據本輪test挑通道。LSTM接收選中通道的標準化曲線，FPCA僅用於selector。正式重訓後的selector依完整官方train重新估計。
+
+固定設定後，使用 seeds54/55/56 分別訓練與測試，保留全部結果，報告三seed平均與population SD，不挑最高分seed、不做ensemble。這個SD僅反映初始化／batch order的變動，不是受試者抽樣信賴區間。所有神經模型檢查loss/gradient/weight有限值、保存訓練歷程並重載驗證預測；完成early stopping不等同數學上證明收斂。FSFC仍另做原有DAL/KKT收斂檢查。
+
+結果另存 [lstm](results/har/lstm)，smoke另存 [lstm_smoke](results/har/lstm_smoke)。舊formal/extended/optimization檔案以SHA-256保護。時間分開記錄curve scaling/transform、FSFC selector（含其FPCA）、LSTM訓練、test推論。每seed總流程時間包含完整selector成本；實際執行在seeds間快取相同selector與前處理，因此每seed等效時間加總不是實際整批wall time。CV搜尋時間另存，不包含在最終流程時間。
+
+重跑（已有prepared資料與optimization的分割／選擇檔案；會覆寫本分支輸出）：
+
+```bat
+conda activate fsfc
+cd /d C:\Users\ASUS\funGCN
+python run_lstm_har.py --smoke
+python run_lstm_har.py
+```
+
+本分支仍屬已觀察過test後的探索性延伸；Raw SVM尚未用相同三折協定重跑。
+
+### English report supplement: LSTM comparison
+
+We added a temporal LSTM baseline and an FSFC-selected temporal LSTM using the same three subject-disjoint folds as the expanded FPCA study. Both networks consumed standardized 128-step curves and used two standard PyTorch LSTM layers with 50 hidden units each, followed by a two-class linear head. Unlike the original paper's reduced FPC-input LSTM and ReLU activation, this HAR adaptation preserves the time axis and uses standard tanh LSTM cells. Adam learning rates of 0.001 and 0.003 were evaluated with batch size 32, an epoch cap of 60 and validation macro-F1 early stopping with patience eight. The selector used the previously CV-selected standalone FSFC configuration (k=16, alpha=0.8, c_lam=0.01), refitted separately within each training fold. All transforms and channel selection used training data only.
+
+Both models selected a learning rate of 0.003. Final training used six epochs for LSTM and eight for FSFC + LSTM, obtained from the median best epoch across folds before accessing test outcomes. Across seeds 54, 55 and 56, LSTM achieved test accuracy 0.9596 ± 0.0090 and macro-F1 0.9594 ± 0.0092. FSFC + LSTM achieved accuracy 0.9574 ± 0.0195 and macro-F1 0.9572 ± 0.0195 while retaining seven of nine channels. These standard deviations describe training-seed variability, not population uncertainty. Mean final pipeline time increased from 11.270 s to 26.743 s, including selector cost. The selected-channel model's seed-specific F1 ranged from 0.9360 to 0.9831, so reporting only its best run would be misleading. The small mean performance difference does not establish equivalence, and this extension remains exploratory after earlier test inspection.
+
 ## 2026-12-02：提高 FPCA 維度的優化實驗（已執行）
 
-**本節為最新結果；後續五方法表格與英文段落保留為前一輪實驗紀錄。** 新程式為 [optimize_har.py](optimize_har.py)，輸出獨立存於 [optimization](results/har/optimization)，舊 formal／extended 輸出已用 SHA-256 核對未修改。
+**本節為stage B結果；最新LSTM延伸見上節，後續五方法表格與英文段落保留為更早的實驗紀錄。** 新程式為 [optimize_har.py](optimize_har.py)，輸出獨立存於 [optimization](results/har/optimization)，舊 formal／extended 輸出已用 SHA-256 核對未修改。
 
 將官方 train 的 21 位受試者以 seed=54 分成三組，每折 14 人訓練、7 人驗證。每折獨立估計標準化與官方 FPCA；測試 k∈{8,16,24,32}、SVM C∈{0.1,1,10}、gamma=scale，固定 FSFC alpha=0.8、c_lam=0.01 與官方 SOFT 步驟。以三折 macro-F1 的等權平均選設定；同分優先較小 k，再較小 C。選擇存檔後才以完整官方 train 重訓並評估 test。這次沒有重搜正則化強度，也沒有重跑 LR／Raw SVM。
 

@@ -1,0 +1,35 @@
+{
+  "methods": [
+    "LSTM",
+    "FSFC + LSTM"
+  ],
+  "learning_rates": [
+    0.001
+  ],
+  "layers": 2,
+  "hidden_units": 50,
+  "activation": "standard tanh LSTM with sigmoid gates",
+  "batch_size": 32,
+  "optimizer": "Adam",
+  "gradient_clip_norm": 1.0,
+  "max_epochs": 2,
+  "patience": 8,
+  "cv_seed": 54,
+  "final_seeds": [
+    54
+  ],
+  "selector": {
+    "k": 16,
+    "alpha": 0.8,
+    "c_lam": 0.01,
+    "source": "Previous standalone FSFC choice, selected using official-train CV only"
+  },
+  "final_epochs": "Median of best epochs in the 3 folds for the chosen learning rate",
+  "selection": "Mean fold macro-F1; learning-rate tie prefers smaller rate",
+  "input": "N,128,channels; standardized sampled curves in BOTH models",
+  "paper_differences": "Paper uses reduced FPC representation, ReLU LSTM, 200 epochs. We use temporal curves, standard PyTorch tanh LSTM, grouped CV and early stopping.",
+  "exploratory": true,
+  "smoke": true,
+  "device": "cpu",
+  "threads": 1
+}

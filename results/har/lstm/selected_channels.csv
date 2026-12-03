@@ -1,0 +1,19 @@
+method,channel,selected
+LSTM,body_acc_x,True
+LSTM,body_acc_y,True
+LSTM,body_acc_z,True
+LSTM,body_gyro_x,True
+LSTM,body_gyro_y,True
+LSTM,body_gyro_z,True
+LSTM,total_acc_x,True
+LSTM,total_acc_y,True
+LSTM,total_acc_z,True
+FSFC + LSTM,body_acc_x,False
+FSFC + LSTM,body_acc_y,False
+FSFC + LSTM,body_acc_z,True
+FSFC + LSTM,body_gyro_x,True
+FSFC + LSTM,body_gyro_y,True
+FSFC + LSTM,body_gyro_z,True
+FSFC + LSTM,total_acc_x,True
+FSFC + LSTM,total_acc_y,True
+FSFC + LSTM,total_acc_z,True

@@ -1,0 +1,20 @@
+{
+  "FSFC + LSTM": {
+    "method": "FSFC + LSTM",
+    "learning_rate": 0.003,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9807965874491827,
+    "std_macro_f1": 0.00993850482517804,
+    "final_epochs": 8
+  },
+  "LSTM": {
+    "method": "LSTM",
+    "learning_rate": 0.003,
+    "successful_folds": 3,
+    "eligible": true,
+    "mean_macro_f1": 0.9841771925811308,
+    "std_macro_f1": 0.014351601424538559,
+    "final_epochs": 6
+  }
+}

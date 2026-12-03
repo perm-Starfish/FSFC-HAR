@@ -1,0 +1,137 @@
+[
+  {
+    "fold": 0,
+    "k": 16,
+    "status": "ok",
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 120,
+        "dual_kkt": 6.049867105833139e-07,
+        "primal_kkt": 8.047306411876099e-07,
+        "relative_dual_gap": 1.298625883816357e-08,
+        "selected": 8
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 119,
+        "dual_kkt": 8.737520580872475e-07,
+        "primal_kkt": 1.9338495202577734e-06,
+        "relative_dual_gap": 1.2086680133796738e-07,
+        "selected": 7
+      },
+      "lam1": 23.83825127371131,
+      "lam2": 5.959562818427826,
+      "weights": [
+        14.640229422664728,
+        0.5493793250189059,
+        0.9489294162906751,
+        0.7788415684084017,
+        1.1621851311464408,
+        0.3093308405269966,
+        0.40803154062330554,
+        3.1131731008674306
+      ]
+    },
+    "selected_channels": [
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "seconds": 5.449017000151798
+  },
+  {
+    "fold": 1,
+    "k": 16,
+    "status": "ok",
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 118,
+        "dual_kkt": 8.063449609249043e-07,
+        "primal_kkt": 1.3515179037226404e-06,
+        "relative_dual_gap": 1.6167314455569745e-08,
+        "selected": 8
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 116,
+        "dual_kkt": 8.763694827013122e-07,
+        "primal_kkt": 5.895613349729247e-06,
+        "relative_dual_gap": 4.858894863932146e-08,
+        "selected": 7
+      },
+      "lam1": 22.536504104362606,
+      "lam2": 5.63412602609065,
+      "weights": [
+        20.88904900932503,
+        0.9879062266941588,
+        1.0871153728685392,
+        1.6268092457448093,
+        0.9265683681839616,
+        0.275130851938108,
+        0.7829626290523382,
+        1.497633862841167
+      ]
+    },
+    "selected_channels": [
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "seconds": 5.441699399845675
+  },
+  {
+    "fold": 2,
+    "k": 16,
+    "status": "ok",
+    "diagnostics": {
+      "initial": {
+        "converged": true,
+        "iterations": 118,
+        "dual_kkt": 9.879704283622537e-07,
+        "primal_kkt": 8.972794543634851e-07,
+        "relative_dual_gap": 1.3142693076976572e-07,
+        "selected": 8
+      },
+      "adaptive": {
+        "converged": true,
+        "iterations": 123,
+        "dual_kkt": 4.004967703977712e-07,
+        "primal_kkt": 1.53355711370732e-06,
+        "relative_dual_gap": 2.1322015075943123e-07,
+        "selected": 7
+      },
+      "lam1": 22.033649860743544,
+      "lam2": 5.508412465185884,
+      "weights": [
+        8.58169840942051,
+        2.2138908799510126,
+        1.3699957360335042,
+        1.625927511574202,
+        2.9636459235119834,
+        0.29194695557686084,
+        0.9588664430296239,
+        3.38410468265128
+      ]
+    },
+    "selected_channels": [
+      "body_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z"
+    ],
+    "seconds": 5.726174799958244
+  }
+]
