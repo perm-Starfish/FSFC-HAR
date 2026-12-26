@@ -146,3 +146,6 @@ tmp/
 .vscode/
 PRESENTATION_PLAN.md
 output/
+
+# Local backup of the previous HAR documentation
+/HAR_README_old.md
