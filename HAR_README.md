@@ -1,38 +1,36 @@
-﻿# UCI HAR：FSFC 特徵選擇與分類實驗
+﻿# UCI HAR: FSFC Feature Selection and Classification Experiments
 
-本專案將 FSFC（Feature Selection for Functional Classification）應用於 UCI HAR 的「上樓／下樓」二元分類，比較保留全部訊號與選取部分通道後的預測表現及運算成本。
+This project applies FSFC (Feature Selection for Functional Classification) to binary classification of upstairs versus downstairs activities in UCI HAR, comparing predictive performance and computational cost when retaining all signals versus selecting a subset of channels.
 
-本文件依照目前程式與已保存結果整理。完整歷史紀錄與英文報告段落保留於 [HAR_README_old.md](./HAR_README_old.md)。本次僅重整文件，不修改模型程式或既有結果。
+## 1. Experiment Overview
 
-## 1. 實驗概覽
-
-| 階段 | 內容 | 執行入口 | 輸出目錄 |
+| Stage | Description | Entry point | Output directory |
 | --- | --- | --- | --- |
-| 資料準備 | 讀取慣性訊號、篩選活動、建立受試者分組切分 | [prepare_har.py](./prepare_har.py) | [results/har/](./results/har/) |
-| 基礎實驗 | FPCA + Logistic Regression、FPCA + SVM、FSFC、FSFC + SVM | [run_har.py](./run_har.py) | [formal/](./results/har/formal/) |
-| Raw SVM 擴充 | 標準化原始曲線，不做 FPCA | [run_raw_svm.py](./run_raw_svm.py) | [extended/](./results/har/extended/) |
-| FPCA 最佳化 | 較高 FPCA 維度、三折受試者分組 CV | [optimize_har.py](./optimize_har.py) | [optimization/](./results/har/optimization/) |
-| 時序模型 | LSTM 與 FSFC + LSTM，三個訓練 seed | [run_lstm_har.py](./run_lstm_har.py) | [lstm/](./results/har/lstm/) |
-| 基礎結果繪圖 | 從結果檔產生比較圖與混淆矩陣 | [plot_results.py](./plot_results.py) | 由 `--results` 指定 |
+| Data preparation | Load inertial signals, filter activities, and create subject-grouped splits | [prepare_har.py](./prepare_har.py) | [results/har/](./results/har/) |
+| Base experiments | FPCA + Logistic Regression, FPCA + SVM, FSFC, and FSFC + SVM | [run_har.py](./run_har.py) | [formal/](./results/har/formal/) |
+| Raw SVM extension | Standardize raw curves without FPCA | [run_raw_svm.py](./run_raw_svm.py) | [extended/](./results/har/extended/) |
+| FPCA optimization | Higher FPCA dimensions and three-fold subject-grouped CV | [optimize_har.py](./optimize_har.py) | [optimization/](./results/har/optimization/) |
+| Temporal models | LSTM and FSFC + LSTM with three training seeds | [run_lstm_har.py](./run_lstm_har.py) | [lstm/](./results/har/lstm/) |
+| Base result plots | Generate comparison plots and confusion matrices from result files | [plot_results.py](./plot_results.py) | Specified by `--results` |
 
-FSFC 選擇的是整個訊號通道，不是個別時間點；FSFC + SVM 是以所選通道的 FPCA scores 訓練 SVM。LSTM 則保留 128 點時間軸，FPCA 只用於其 FSFC selector。
+FSFC selects entire signal channels, not individual time points. FSFC + SVM trains an SVM on the FPCA scores of the selected channels. LSTM retains the 128-point time axis; FPCA is used only for its FSFC selector.
 
-## 2. 環境與資料
+## 2. Environment and Data
 
-### Python 環境
+### Python Environment
 
-以下指令使用 **Anaconda Prompt（cmd 語法）**，並從本專案根目錄執行。若使用 worktree，請將下方路徑換成該 worktree 根目錄。
+Run the following commands in **Anaconda Prompt (cmd syntax)** from the project root. If using a worktree, replace the path below with that worktree's root directory.
 
 ```bat
-rem 已有 fsfc 環境時，直接啟用即可
+rem If the fsfc environment already exists, simply activate it
 conda activate fsfc
 cd /d C:\Users\ASUS\funGCN
 ```
 
-若尚未建立環境，可使用以下安裝流程：
+If the environment has not been created, use the following installation procedure:
 
 ```bat
-rem 建立獨立環境，並安裝目前 checkout 的本機程式
+rem Create an isolated environment and install the local code from the current checkout
 conda create -n fsfc python=3.12 -y
 conda activate fsfc
 python -m pip install -e .
@@ -40,13 +38,13 @@ python -m pip install joblib threadpoolctl
 python -m pip check
 ```
 
-主要依賴為 NumPy、SciPy、pandas、scikit-learn、Matplotlib、joblib、threadpoolctl，以及 LSTM 使用的 PyTorch；套件需求見 [setup.py](./setup.py)。
+The main dependencies are NumPy, SciPy, pandas, scikit-learn, Matplotlib, joblib, threadpoolctl, and PyTorch for LSTM. See [setup.py](./setup.py) for package requirements.
 
-[requirements-lock.txt](./requirements-lock.txt) 是既有環境的版本快照，其中包含指向 IBM 上游 commit 的 editable 安裝項目。它不是跨平台的安裝保證；直接安裝可能改用上游版本，而非本專案的本機修改。重現既有結果時，也應參考各階段保存的環境資訊，例如 [formal/environment.json](./results/har/formal/environment.json)。上述一般安裝流程不保證產生完全相同的數值或耗時。
+[requirements-lock.txt](./requirements-lock.txt) records versions from an existing environment and includes an editable installation entry pointing to an IBM upstream commit. It does not guarantee cross-platform installation; installing it directly may use the upstream version instead of this project's local modifications. To reproduce existing results, also consult the environment information saved at each stage, such as [formal/environment.json](./results/har/formal/environment.json). The general installation procedure above does not guarantee identical numerical results or runtimes.
 
-### UCI HAR 資料位置
+### UCI HAR Data Location
 
-請自行取得並解壓 UCI HAR Dataset；準備程式不會自動下載。預設位置為 [data/UCI HAR Dataset/](<./data/UCI HAR Dataset/>)，應包含：
+Obtain and extract the UCI HAR Dataset yourself; the preparation script does not download it automatically. The default location is [data/UCI HAR Dataset/](<./data/UCI HAR Dataset/>), which should contain:
 
 ```text
 data/UCI HAR Dataset/
@@ -54,173 +52,172 @@ data/UCI HAR Dataset/
   train/
     y_train.txt
     subject_train.txt
-    Inertial Signals/     # 九個 *_train.txt 訊號檔
+    Inertial Signals/     # Nine *_train.txt signal files
   test/
     y_test.txt
     subject_test.txt
-    Inertial Signals/     # 九個 *_test.txt 訊號檔
+    Inertial Signals/     # Nine *_test.txt signal files
 ```
 
-資料放在其他位置時，可在資料準備階段使用 `--data-dir`；例如：
+If the data is stored elsewhere, use `--data-dir` during data preparation. For example:
 
 ```bat
-rem 指定外部資料目錄，產生後續程式所需的 prepared.npz
+rem Specify an external data directory and generate prepared.npz for subsequent scripts
 python prepare_har.py --data-dir "D:\datasets\UCI HAR Dataset"
 ```
 
-## 3. 執行步驟
+## 3. Execution Steps
 
-**執行順序：資料準備 → 基礎實驗 → Raw SVM → FPCA 最佳化 → LSTM。**
+**Execution order: data preparation → base experiments → Raw SVM → FPCA optimization → LSTM.**
 
-同一路徑重跑可能覆寫該階段的輸出。若需保留已發表的結果，請先另行備份輸出目錄。`--smoke` 用於縮小資料／搜尋規模的流程檢查，不能取代正式實驗，也不代表完全不會讀取或評估 test。
+Rerunning a stage with the same output path may overwrite its outputs. To preserve published results, back up the output directory first. `--smoke` checks the workflow with reduced data or search sizes; it does not replace a full experiment and does not imply that test data will never be read or evaluated.
 
-### 3.1 資料準備與基礎實驗
+### 3.1 Data Preparation and Base Experiments
 
 ```bat
-rem 產生資料陣列、切分清單及資料摘要
+rem Generate data arrays, split manifests, and a data summary
 python prepare_har.py
 
-rem 先確認縮小規模的 FSFC 流程，再執行正式搜尋與 refit
+rem Check the reduced-scale FSFC workflow, then run the full search and refit
 python run_har.py --smoke
 python run_har.py
 
-rem 讀取正式結果產生圖表
+rem Generate plots from the full experiment results
 python plot_results.py --results results/har/formal
 ```
 
-### 3.2 Raw SVM baseline
+### 3.2 Raw SVM Baseline
 
-此階段依賴已完成的基礎正式實驗，將原有模型結果與新增 Raw SVM 整合，不重新訓練原有模型。
+This stage requires the completed full base experiments. It combines the existing model results with the new Raw SVM results without retraining the existing models.
 
 ```bat
-rem 需要 prepared.npz 與 formal 輸出；僅完成 run_har.py --smoke 不足以取代前置作業
+rem Requires prepared.npz and formal outputs; run_har.py --smoke alone is insufficient
 python run_raw_svm.py --smoke
 python run_raw_svm.py
 python plot_results.py --results results/har/extended
 ```
 
-### 3.3 較高維度 FPCA 最佳化
+### 3.3 Higher-Dimensional FPCA Optimization
 
 ```bat
-rem smoke 與正式實驗分別寫入 optimization_smoke 與 optimization
+rem Smoke and full experiments write to optimization_smoke and optimization, respectively
 python optimize_har.py --smoke
 python optimize_har.py
 ```
 
-此腳本自行產生圖表。正式搜尋使用 `k ∈ {8,16,24,32}`、SVM `C ∈ {0.1,1,10}`、`gamma=scale`；FSFC 固定 `alpha=0.8`、`c_lam=0.01`。依三折平均 validation macro-F1 選模，再使用完整 official train 重訓。
+This script generates its own plots. The full search uses `k ∈ {8,16,24,32}`, SVM `C ∈ {0.1,1,10}`, and `gamma=scale`; FSFC fixes `alpha=0.8` and `c_lam=0.01`. Models are selected by mean validation macro-F1 across three folds, then retrained on the complete official training set.
 
-### 3.4 LSTM 比較
+### 3.4 LSTM Comparison
 
-必須先完成前述正式階段，尤其是 [optimization/cv_manifest.csv](./results/har/optimization/cv_manifest.csv) 與 [optimization/best_cv.json](./results/har/optimization/best_cv.json)。LSTM 重用其 folds 與 standalone FSFC 設定；只有 optimization smoke 輸出並不足夠。
+Complete the preceding full experiment stages first, especially [optimization/cv_manifest.csv](./results/har/optimization/cv_manifest.csv) and [optimization/best_cv.json](./results/har/optimization/best_cv.json). LSTM reuses their folds and standalone FSFC settings; optimization smoke outputs alone are insufficient.
 
 ```bat
-rem 先確認 LSTM 流程，再執行正式 CV 與三個 seed 的重訓
+rem Check the LSTM workflow, then run full CV and retraining with three seeds
 python run_lstm_har.py --smoke
 python run_lstm_har.py
 ```
 
-此腳本自行產生比較圖、學習曲線與混淆矩陣。模型採兩層、每層 50 hidden units 的標準 PyTorch LSTM，batch size 32、Adam、CPU deterministic algorithms、gradient clipping norm 1。正式 CV 比較 learning rate 0.001／0.003，上限 60 epochs，validation macro-F1 early stopping patience 為 8。選定 learning rate 後，以三折最佳 epoch 的中位數決定最終訓練長度，再以 seeds 54／55／56 重訓；不使用 test 決定停止時機。
+This script generates comparison plots, learning curves, and confusion matrices. The model is a standard two-layer PyTorch LSTM with 50 hidden units per layer, batch size 32, Adam, deterministic CPU algorithms, and gradient clipping with norm 1. Full CV compares learning rates of 0.001 and 0.003, with a maximum of 60 epochs and early stopping based on validation macro-F1 with patience 8. After selecting the learning rate, the median of the best epochs across the three folds determines the final training duration, followed by retraining with seeds 54, 55, and 56. Test data is not used to determine when to stop training.
 
-### 3.5 使用另一個輸出根目錄
+### 3.5 Using a Different Output Root
 
-資料準備、基礎實驗與 Raw SVM 支援 `--output`，必須一致指定：
+Data preparation, base experiments, and Raw SVM support `--output`, which must be specified consistently:
 
 ```bat
-rem 保留原結果，將這三個階段寫入另一個根目錄
+rem Preserve the original results by writing these three stages to a different root
 python prepare_har.py --output results/har_second
 python run_har.py --output results/har_second
 python run_raw_svm.py --output results/har_second
 python plot_results.py --results results/har_second/extended
 ```
 
-目前 FPCA 最佳化與 LSTM 腳本固定讀寫 [results/har/](./results/har/)，只支援 `--smoke`，沒有 `--output` 選項。
+The FPCA optimization and LSTM scripts currently read and write only under [results/har/](./results/har/). They support only `--smoke` and do not provide an `--output` option.
 
-## 4. 資料與評估設計
+## 4. Data and Evaluation Design
 
-每筆觀測包含 9 個通道、每通道 128 點，不使用 HAR 預先計算的 561 維特徵。通道為 `body_acc_{x,y,z}`、`body_gyro_{x,y,z}`、`total_acc_{x,y,z}`；陣列形狀為 `(samples, 9, 128)`。
+Each observation contains 9 channels with 128 points per channel. The precomputed 561-dimensional HAR features are not used. The channels are `body_acc_{x,y,z}`, `body_gyro_{x,y,z}`, and `total_acc_{x,y,z}`; the array shape is `(samples, 9, 128)`.
 
-| 基礎實驗切分 | Windows | 上樓 | 下樓 | 受試者數 |
+| Base experiment split | Windows | Upstairs | Downstairs | Subjects |
 | --- | ---: | ---: | ---: | ---: |
 | Training | 1,485 | 776 | 709 | 15 |
 | Validation | 574 | 297 | 277 | 6 |
 | Official test | 891 | 471 | 420 | 9 |
 
-- 官方活動 2（上樓）編碼為 1，活動 3（下樓）為 0；DAL 使用 `2 * label - 1`。
-- 基礎實驗以 seed 54 的 `GroupShuffleSplit(test_size=0.25)` 切分 official train；training、validation、test 受試者互不重疊。
-- FPCA 最佳化與 LSTM 改用 official train 的 21 位受試者做三折 CV，每折 14 位訓練、7 位驗證；不等同於上表的單次 holdout。
-- 標準化、FPCA、FSFC 通道選擇僅在當次訓練資料 fit，再套用至 validation／test。設定選定後，在完整 official train（2,059 筆）重新 fit。
-- FPCA 使用各通道訓練資料的特徵分解；FSFC 使用官方 DAL solver 與 SOFT adaptive reweighting。失敗或退化的候選會記錄並排除，不放寬收斂門檻。
+- Official activity 2 (upstairs) is encoded as 1, and activity 3 (downstairs) as 0; DAL uses `2 * label - 1`.
+- The base experiments split the official training set using `GroupShuffleSplit(test_size=0.25)` with seed 54. Training, validation, and test subjects do not overlap.
+- FPCA optimization and LSTM instead use three-fold CV over the 21 subjects in the official training set, with 14 training subjects and 7 validation subjects per fold. This differs from the single holdout split in the table above.
+- Standardization, FPCA, and FSFC channel selection are fitted only on the training data for the current split, then applied to validation/test data. After selecting the settings, they are refitted on the complete official training set (2,059 observations).
+- FPCA uses eigendecomposition of each channel's training data. FSFC uses the official DAL solver and SOFT adaptive reweighting. Failed or degenerate candidates are recorded and excluded without relaxing convergence thresholds.
 
-資料來源雜湊、標籤與受試者清單可查看 [data_summary.json](./results/har/data_summary.json) 及 [split_manifest.csv](./results/har/split_manifest.csv)。
+See [data_summary.json](./results/har/data_summary.json) and [split_manifest.csv](./results/har/split_manifest.csv) for source data hashes, labels, and subject lists.
 
-## 5. 已保存的實驗結果
+## 5. Saved Experiment Results
 
-以下是既有結果檔的摘要，不是本次文件更新重新跑出的結果。
+The following summarizes existing result files; these experiments were not rerun for this documentation update.
 
-### 基礎實驗與 Raw SVM 擴充
+### Base Experiments and Raw SVM Extension
 
-來源：[extended/results.csv](./results/har/extended/results.csv)。
+Source: [extended/results.csv](./results/har/extended/results.csv).
 
-| 方法 | Test accuracy | Test macro-F1 | 通道數 | Final pipeline（秒） |
+| Method | Test accuracy | Test macro-F1 | Channels | Final pipeline (seconds) |
 | --- | ---: | ---: | ---: | ---: |
 | Raw SVM | 0.9562 | 0.9562 | 9 | 1.639 |
-| Logistic Regression（FPCA） | 0.7284 | 0.7275 | 9 | 0.406 |
+| Logistic Regression (FPCA) | 0.7284 | 0.7275 | 9 | 0.406 |
 | FPCA + SVM | 0.9405 | 0.9404 | 9 | 0.454 |
 | FSFC | 0.7183 | 0.7183 | 7 | 7.940 |
 | FSFC + SVM | 0.9248 | 0.9247 | 7 | 8.031 |
 
-FPCA 方法選定每通道 `k=8`。FSFC + SVM 減少 22.2% 通道，但 macro-F1 比全通道 FPCA + SVM 低約 1.58 個百分點，且未降低整體運算時間。
+The FPCA methods selected `k=8` per channel. FSFC + SVM reduces the channel count by 22.2%, but its macro-F1 is approximately 1.58 percentage points lower than all-channel FPCA + SVM, and it does not reduce total computation time.
 
-### 較高維度 FPCA 最佳化
+### Higher-Dimensional FPCA Optimization
 
-來源：[optimization/results.csv](./results/har/optimization/results.csv)。
+Source: [optimization/results.csv](./results/har/optimization/results.csv).
 
-| 方法 | k / SVM C | CV macro-F1 ± SD | Test accuracy | Test macro-F1 | 通道數 | Final pipeline（秒） |
+| Method | k / SVM C | CV macro-F1 ± SD | Test accuracy | Test macro-F1 | Channels | Final pipeline (seconds) |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | FPCA + SVM | 24 / 10 | 0.9866 ± 0.0160 | 0.9551 | 0.9550 | 9 | 0.503 |
 | FSFC | 16 / — | 0.7687 ± 0.0464 | 0.7026 | 0.7006 | 7 | 12.532 |
 | FSFC + SVM | 32 / 10 | 0.9833 ± 0.0159 | 0.9506 | 0.9505 | 8 | 20.130 |
 
-此處 SD 是三個 folds 的 population SD。一個 `k=24` 的 FSFC fold 未通過收斂檢查，依賴該 selector 的設定被排除；詳見 [fold_diagnostics.json](./results/har/optimization/fold_diagnostics.json)。
+Here, SD is the population standard deviation across the three folds. One FSFC fold with `k=24` failed the convergence checks, so configurations depending on that selector were excluded. See [fold_diagnostics.json](./results/har/optimization/fold_diagnostics.json).
 
-### LSTM（時序 HAR adaptation）
+### LSTM (Temporal HAR Adaptation)
 
-來源：[lstm/results.csv](./results/har/lstm/results.csv) 與 [results_by_seed.csv](./results/har/lstm/results_by_seed.csv)。
+Sources: [lstm/results.csv](./results/har/lstm/results.csv) and [results_by_seed.csv](./results/har/lstm/results_by_seed.csv).
 
-| 方法 | Test accuracy mean ± SD | Test macro-F1 mean ± SD | 通道數 | LR / epochs | Mean final pipeline（秒） |
+| Method | Test accuracy mean ± SD | Test macro-F1 mean ± SD | Channels | LR / epochs | Mean final pipeline (seconds) |
 | --- | --- | --- | ---: | --- | ---: |
 | LSTM | 0.9596 ± 0.0090 | 0.9594 ± 0.0092 | 9 | 0.003 / 6 | 11.270 |
 | FSFC + LSTM | 0.9574 ± 0.0195 | 0.9572 ± 0.0195 | 7 | 0.003 / 8 | 26.743 |
 
-此處 SD 是三個訓練 seeds 的 population SD，不是信賴區間，也不是 CV fold SD。FSFC + LSTM 的 seed-specific macro-F1 約為 0.9360–0.9831，不宜只呈現最佳一次。兩者輸入均為標準化時序曲線；這不是原論文 FPC-input、ReLU r-LSTM 的逐項重現。
+Here, SD is the population standard deviation across three training seeds, not a confidence interval or a CV fold standard deviation. The seed-specific macro-F1 for FSFC + LSTM ranges from approximately 0.9360 to 0.9831; reporting only the best run would be inappropriate. Both models take standardized temporal curves as input. This is not a component-by-component reproduction of the original paper's FPC-input, ReLU r-LSTM.
 
-## 6. 輸出與驗證
+## 6. Outputs and Verification
 
-| 檔案／目錄 | 用途 |
+| File/directory | Purpose |
 | --- | --- |
-| [prepared.npz](./results/har/prepared.npz) | 曲線、標籤、subject 與切分索引；由資料準備產生 |
-| [formal/](./results/har/formal/) | 初始四種方法的結果、模型、預測與搜尋紀錄 |
-| [extended/](./results/har/extended/) | Raw SVM 與原方法的整合比較 |
-| [optimization/](./results/har/optimization/) | 三折 CV、最佳參數、fold 診斷與較高維度結果 |
-| [lstm/](./results/har/lstm/) | CV、各 seed 結果、學習曲線與模型 |
-| [formal/verification.json](./results/har/formal/verification.json) | 切分、模型重載預測一致性及相關驗證 |
-| [optimization/verification.json](./results/har/optimization/verification.json) | 最佳化實驗的結果驗證 |
-| [lstm/verification.json](./results/har/lstm/verification.json) | LSTM 實驗的結果驗證 |
+| [prepared.npz](./results/har/prepared.npz) | Curves, labels, subjects, and split indices generated by data preparation |
+| [formal/](./results/har/formal/) | Results, models, predictions, and search logs for the initial four methods |
+| [extended/](./results/har/extended/) | Combined comparison of Raw SVM and the original methods |
+| [optimization/](./results/har/optimization/) | Three-fold CV, best parameters, fold diagnostics, and higher-dimensional results |
+| [lstm/](./results/har/lstm/) | CV, per-seed results, learning curves, and models |
+| [formal/verification.json](./results/har/formal/verification.json) | Split checks, prediction consistency after model reloading, and related verification |
+| [optimization/verification.json](./results/har/optimization/verification.json) | Verification of optimization experiment results |
+| [lstm/verification.json](./results/har/lstm/verification.json) | Verification of LSTM experiment results |
 
-各階段的結果目錄包含其適用的搜尋紀錄、最佳設定、預測與環境資訊。解讀數值時應對照同一階段的檔案；SVM decision score 不是機率。
+Each stage's result directory contains the applicable search logs, best settings, predictions, and environment information. Interpret numerical results alongside files from the same stage. SVM decision scores are not probabilities.
 
-## 7. 常見問題與解讀限制
+## 7. Troubleshooting and Interpretation Limits
 
-- **找不到輸入資料**：確認工作目錄是專案根目錄，且資料解壓後沒有多包一層資料夾；或使用 `--data-dir`。
-- **找不到 prepared.npz**：先執行資料準備。**找不到 formal／optimization 檔案**：依第 3 節順序完成正式階段，不能以 smoke 取代。
-- **缺少套件**：確認啟用的是安裝依賴的環境，並以 `python -m pip check` 檢查。
-- **FSFC 收斂失敗**：先查看該階段的搜尋／fold 診斷，不應直接把失敗候選當有效結果。既有 SciPy 相容性修改見 [official_local_changes.patch](./results/har/formal/official_local_changes.patch)。
-- **時間比較**：Final pipeline 包含前處理、模型訓練與 test 預測，FSFC pipeline 包含 selector 成本；不含超參數搜尋。Raw SVM 在較晚一次執行中量測，LSTM 是三個 seeds 的平均，不能當作相同條件下的重複 benchmark。
-- **探索性質**：Raw SVM、較高維度 FPCA 與 LSTM 都是在檢視早期 test 後追加。雖然設定使用 validation／CV 選擇，仍不應宣稱為全新、未接觸的確認性測試。
-- **結論範圍**：只有九個功能變數；視窗重疊且 test 只有九位受試者。不同階段的驗證設計與搜尋範圍不同，不應將歷史進步只歸因於 k，也不宣稱統計優越、等效或非劣性。移除訊號通道不等於可移除同等數量的實體感測器。
+- **Input data not found**: Confirm that the working directory is the project root and that extraction did not introduce an extra directory level, or use `--data-dir`.
+- **prepared.npz not found**: Run data preparation first. **formal/optimization files not found**: Complete the full stages in the order given in Section 3; smoke runs cannot replace them.
+- **Missing packages**: Confirm that the active environment is the one where dependencies were installed, and check it with `python -m pip check`.
+- **FSFC convergence failure**: Inspect the search/fold diagnostics for that stage first; do not treat failed candidates as valid results. See [official_local_changes.patch](./results/har/formal/official_local_changes.patch) for existing SciPy compatibility modifications.
+- **Timing comparisons**: Final pipeline time includes preprocessing, model training, and test prediction; FSFC pipeline time includes the selector cost. Hyperparameter search is excluded. Raw SVM was timed in a later execution, and LSTM timings are averages across three seeds. These are not repeated benchmarks under identical conditions.
+- **Exploratory nature**: Raw SVM, higher-dimensional FPCA, and LSTM were added after inspecting early test results. Although settings were selected using validation/CV, these should not be described as fresh, untouched confirmatory tests.
+- **Scope of conclusions**: There are only nine functional variables; windows overlap, and the test set contains only nine subjects. Validation designs and search spaces differ across stages, so historical improvements should not be attributed solely to k. No claims of statistical superiority, equivalence, or non-inferiority are made. Removing signal channels does not imply that an equal number of physical sensors can be removed.
 
-## 8. 參考資料
+## 8. References
 
-- Boschi et al. (2024), *A New Computationally Efficient Algorithm to solve Feature Selection for Functional Data Classification in High-dimensional Spaces*, ICML／PMLR 235:4383–4402：[論文頁面](https://proceedings.mlr.press/v235/boschi24a.html)。
-- 上游程式：[IBM/funGCN](https://github.com/IBM/funGCN)。本專案沿用其 FPCA／DAL 核心，但採用自己的 HAR 分組評估與擴充實驗設計。
-- 完整舊版說明：[HAR_README_old.md](./HAR_README_old.md)。
+- Boschi et al. (2024), *A New Computationally Efficient Algorithm to solve Feature Selection for Functional Data Classification in High-dimensional Spaces*, ICML/PMLR 235:4383–4402: [paper page](https://proceedings.mlr.press/v235/boschi24a.html).
+- Upstream code: [IBM/funGCN](https://github.com/IBM/funGCN). This project reuses its FPCA/DAL core but uses its own subject-grouped HAR evaluation and extended experiment design.
